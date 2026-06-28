@@ -1,0 +1,163 @@
+@model ProdutoViewModel
+
+@{
+    ViewData["Title"] = "Criar Produto";
+    var categorias = ViewBag.Categorias as Array ?? Enum.GetValues(typeof(CategoriaProduto));
+}
+
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h1 class="fw-bold text-gradient">
+                    <i class="fas fa-plus-circle me-2"></i>Criar Produto
+                </h1>
+                <a asp-action="Produtos" class="btn btn-outline-secondary">
+                    <i class="fas fa-arrow-left me-2"></i>Voltar
+                </a>
+            </div>
+
+            <div class="card">
+                <div class="card-body p-4">
+                    <form asp-action="CriarProduto" method="post">
+                        @Html.AntiForgeryToken()
+                        <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+                        <div class="mb-3">
+                            <label asp-for="Nome" class="form-label"></label>
+                            <input asp-for="Nome" class="form-control" placeholder="Nome do produto" />
+                            <span asp-validation-for="Nome" class="text-danger"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="Descricao" class="form-label"></label>
+                            <textarea asp-for="Descricao" class="form-control" rows="3" placeholder="Descrição do produto"></textarea>
+                            <span asp-validation-for="Descricao" class="text-danger"></span>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="Preco" class="form-label"></label>
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="fas fa-euro-sign"></i></span>
+                                    <input asp-for="Preco" class="form-control" type="number" step="0.01" min="0.01" placeholder="0,00" />
+                                </div>
+                                <span asp-validation-for="Preco" class="text-danger"></span>
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="Categoria" class="form-label"></label>
+                                <select asp-for="Categoria" class="form-select">
+                                    <option value="">Selecione uma categoria</option>
+                                    @foreach (var cat in categorias)
+                                    {
+                                        <option value="@cat">@cat</option>
+                                    }
+                                </select>
+                                <span asp-validation-for="Categoria" class="text-danger"></span>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="Marca" class="form-label"></label>
+                                <input asp-for="Marca" class="form-control" placeholder="Marca do produto" />
+                                <span asp-validation-for="Marca" class="text-danger"></span>
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="ImagemUrl" class="form-label">URL da Imagem</label>
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="fas fa-image"></i></span>
+                                    <input asp-for="ImagemUrl" class="form-control" placeholder="https://exemplo.com/imagem.jpg" />
+                                </div>
+                                <span asp-validation-for="ImagemUrl" class="text-danger"></span>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <div class="form-check">
+                                <input asp-for="EmDestaque" class="form-check-input" type="checkbox" />
+                                <label asp-for="EmDestaque" class="form-check-label"></label>
+                            </div>
+                        </div>
+
+                        <hr class="my-4" />
+
+                        <h5 class="mb-3"><i class="fas fa-boxes me-2"></i>Stock Inicial</h5>
+
+                        <div id="stock-container">
+                            <div class="stock-item row align-items-end mb-3">
+                                <div class="col-md-4">
+                                    <label class="form-label">Tamanho</label>
+                                    <input type="text" name="Stocks[0].Tamanho" class="form-control" placeholder="Ex: 42" />
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label">Cor</label>
+                                    <input type="text" name="Stocks[0].Cor" class="form-control" placeholder="Ex: Preto" />
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label">Quantidade</label>
+                                    <input type="number" name="Stocks[0].Quantidade" class="form-control" min="0" value="0" />
+                                </div>
+                                <div class="col-md-1">
+                                    <button type="button" class="btn btn-outline-danger" onclick="removerStock(this)">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <button type="button" class="btn btn-outline-primary mb-4" onclick="adicionarStock()">
+                            <i class="fas fa-plus me-2"></i>Adicionar Variação
+                        </button>
+
+                        <div class="d-grid">
+                            <button type="submit" class="btn btn-primary btn-lg">
+                                <i class="fas fa-save me-2"></i>Criar Produto
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        let stockIndex = 1;
+
+        function adicionarStock() {
+            const container = document.getElementById('stock-container');
+            const div = document.createElement('div');
+            div.className = 'stock-item row align-items-end mb-3';
+            div.innerHTML = `
+                <div class="col-md-4">
+                    <label class="form-label">Tamanho</label>
+                    <input type="text" name="Stocks[${stockIndex}].Tamanho" class="form-control" placeholder="Ex: 42" />
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">Cor</label>
+                    <input type="text" name="Stocks[${stockIndex}].Cor" class="form-control" placeholder="Ex: Preto" />
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">Quantidade</label>
+                    <input type="number" name="Stocks[${stockIndex}].Quantidade" class="form-control" min="0" value="0" />
+                </div>
+                <div class="col-md-1">
+                    <button type="button" class="btn btn-outline-danger" onclick="removerStock(this)">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                </div>
+            `;
+            container.appendChild(div);
+            stockIndex++;
+        }
+
+        function removerStock(button) {
+            button.closest('.stock-item').remove();
+        }
+    </script>
+}

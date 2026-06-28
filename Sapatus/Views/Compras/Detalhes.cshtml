@@ -1,0 +1,124 @@
+@model Sapatus.Models.ViewModels.CompraViewModel
+@{
+    ViewData["Title"] = $"Detalhes da Compra #{Model.Id}";
+}
+
+<!-- Page Header -->
+<section class="bg-gradient-success text-white py-5">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-md-8">
+                <h1 class="mb-2">
+                    <i class="fas fa-check-circle me-2"></i>Compra Realizada com Sucesso!
+                </h1>
+                <p class="mb-0 opacity-75">Compra #@Model.Id - @Model.DataCompra.ToString("dd/MM/yyyy HH:mm")</p>
+            </div>
+            <div class="col-md-4 text-md-end">
+                <a asp-action="Index" class="btn btn-light">
+                    <i class="fas fa-arrow-left me-2"></i>Voltar às Compras
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Order Details Section -->
+<section class="section">
+    <div class="container">
+        <div class="row">
+            <!-- Order Items -->
+            <div class="col-lg-8">
+                <div class="card mb-4">
+                    <div class="card-body">
+                        <h4 class="mb-4"><i class="fas fa-box me-2"></i>Itens da Compra</h4>
+                        
+                        @if (Model.Itens != null && Model.Itens.Any())
+                        {
+                            @foreach (var item in Model.Itens)
+                            {
+                                <div class="d-flex align-items-center mb-3 pb-3 border-bottom">
+                                    <img src="@item.ProdutoImagem" alt="@item.ProdutoNome" class="rounded" style="width: 80px; height: 80px; object-fit: cover;">
+                                    <div class="ms-3 flex-grow-1">
+                                        <h5 class="mb-1">@item.ProdutoNome</h5>
+                                        <p class="text-muted mb-0">
+                                            @if (!string.IsNullOrEmpty(item.Tamanho))
+                                            {
+                                                <span><i class="fas fa-ruler me-1"></i>Tamanho: @item.Tamanho</span>
+                                            }
+                                            @if (!string.IsNullOrEmpty(item.Cor))
+                                            {
+                                                <span class="ms-2"><i class="fas fa-palette me-1"></i>Cor: @item.Cor</span>
+                                            }
+                                        </p>
+                                        <p class="mb-0">@item.Quantidade x @item.PrecoUnitario.ToString("C")</p>
+                                    </div>
+                                    <div class="text-end">
+                                        <span class="fw-bold text-primary">@item.Subtotal.ToString("C")</span>
+                                    </div>
+                                </div>
+                            }
+                        }
+                    </div>
+                </div>
+
+                <!-- Delivery Info -->
+                <div class="card">
+                    <div class="card-body">
+                        <h4 class="mb-3"><i class="fas fa-truck me-2"></i>Informações de Entrega</h4>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <p class="text-muted mb-1">Morada de Entrega:</p>
+                                <p class="fw-medium">@Model.MoradaEntrega</p>
+                            </div>
+                            <div class="col-md-6">
+                                <p class="text-muted mb-1">Estado do Pedido:</p>
+                                <span class="badge bg-success fs-6">@Model.Estado</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Order Summary -->
+            <div class="col-lg-4 mt-4 mt-lg-0">
+                <div class="cart-summary">
+                    <h4><i class="fas fa-receipt me-2"></i>Resumo</h4>
+                    
+                    <div class="summary-line">
+                        <span>Subtotal</span>
+                        <span>@Model.Total.ToString("C")</span>
+                    </div>
+                    <div class="summary-line">
+                        <span>Envio</span>
+                        <span class="text-success">Grátis</span>
+                    </div>
+                    
+                    <div class="summary-total">
+                        <span>Total Pago</span>
+                        <span>@Model.Total.ToString("C")</span>
+                    </div>
+
+                    <a asp-controller="Produtos" asp-action="Index" class="btn btn-primary w-100 mt-4 py-3">
+                        <i class="fas fa-store me-2"></i>Continuar a Comprar
+                    </a>
+                    
+                    <a asp-action="Index" class="btn btn-outline-primary w-100 mt-2">
+                        <i class="fas fa-shopping-bag me-2"></i>Ver Minhas Compras
+                    </a>
+                </div>
+
+                <!-- Help Info -->
+                <div class="card mt-3 border-0 bg-light">
+                    <div class="card-body text-center">
+                        <i class="fas fa-question-circle fa-2x text-primary mb-2"></i>
+                        <h6 class="mb-1">Precisas de Ajuda?</h6>
+                        <p class="text-muted small mb-2">Entra em contacto connosco para qualquer questão sobre a tua compra.</p>
+                        <a href="mailto:info@sapatus.pt" class="btn btn-sm btn-outline-primary">
+                            <i class="fas fa-envelope me-1"></i>Contactar Suporte
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>

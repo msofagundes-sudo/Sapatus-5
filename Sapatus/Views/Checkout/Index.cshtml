@@ -1,0 +1,171 @@
+@model Sapatus.Models.ViewModels.CheckoutViewModel
+@{
+    ViewData["Title"] = "Finalizar Compra";
+}
+
+<!-- Page Header -->
+<section class="bg-gradient-primary text-white py-5">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-md-8">
+                <h1 class="mb-2">
+                    <i class="fas fa-credit-card me-2"></i>Finalizar Compra
+                </h1>
+                <p class="mb-0 opacity-75">Revisa os teus dados e confirma a compra</p>
+            </div>
+            <div class="col-md-4 text-md-end">
+                <a asp-controller="Carrinho" asp-action="Index" class="btn btn-light">
+                    <i class="fas fa-arrow-left me-2"></i>Voltar ao Carrinho
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Checkout Section -->
+<section class="section">
+    <div class="container">
+        <div class="row">
+            <!-- Order Summary -->
+            <div class="col-lg-8">
+                <div class="card mb-4">
+                    <div class="card-body">
+                        <h4 class="mb-4"><i class="fas fa-shopping-bag me-2"></i>Resumo do Pedido</h4>
+                        
+                        @if (Model.Carrinho?.Itens != null && Model.Carrinho.Itens.Any())
+                        {
+                            @foreach (var item in Model.Carrinho.Itens)
+                            {
+                                <div class="d-flex align-items-center mb-3 pb-3 border-bottom">
+                                    <img src="@item.ProdutoImagem" alt="@item.ProdutoNome" class="rounded" style="width: 80px; height: 80px; object-fit: cover;">
+                                    <div class="ms-3 flex-grow-1">
+                                        <h5 class="mb-1">@item.ProdutoNome</h5>
+                                        <p class="text-muted mb-0">
+                                            @if (!string.IsNullOrEmpty(item.Tamanho))
+                                            {
+                                                <span><i class="fas fa-ruler me-1"></i>@item.Tamanho</span>
+                                            }
+                                            @if (!string.IsNullOrEmpty(item.Cor))
+                                            {
+                                                <span class="ms-2"><i class="fas fa-palette me-1"></i>@item.Cor</span>
+                                            }
+                                        </p>
+                                        <p class="mb-0">@item.Quantidade x @item.ProdutoPreco.ToString("C")</p>
+                                    </div>
+                                    <div class="text-end">
+                                        <span class="fw-bold text-primary">@item.Subtotal.ToString("C")</span>
+                                    </div>
+                                </div>
+                            }
+                        }
+                    </div>
+                </div>
+
+                <!-- Delivery Address -->
+                <div class="card">
+                    <div class="card-body">
+                        <h4 class="mb-4"><i class="fas fa-truck me-2"></i>Endereço de Entrega</h4>
+                        <form asp-action="Processar" method="post" id="checkoutForm">
+                            @Html.AntiForgeryToken()
+                            <div class="mb-3">
+                                <label for="moradaEntrega" class="form-label">Morada Completa</label>
+                                <textarea name="moradaEntrega" id="moradaEntrega" class="form-control" rows="3" 
+                                    placeholder="Introduz a tua morada completa (rua, número, código postal, cidade)" required></textarea>
+                                <div class="invalid-feedback">Por favor, indica uma morada de entrega.</div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Payment Summary -->
+            <div class="col-lg-4 mt-4 mt-lg-0">
+                <div class="cart-summary">
+                    <h4><i class="fas fa-receipt me-2"></i>Pagamento</h4>
+                    
+                    <!-- Wallet Info -->
+                    <div class="wallet-info-card mb-4 p-3 rounded" style="background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%); color: white;">
+                        <div class="d-flex align-items-center mb-2">
+                            <i class="fas fa-wallet me-2"></i>
+                            <span>Saldo na Carteira</span>
+                        </div>
+                        <div class="wallet-balance" style="font-size: 1.8rem; font-weight: 700;">
+                            @Model.SaldoDisponivel.ToString("C")
+                        </div>
+                    </div>
+
+                    <div class="summary-line">
+                        <span>Subtotal</span>
+                        <span>@(Model.Carrinho?.Total.ToString("C") ?? "0,00 €")</span>
+                    </div>
+                    <div class="summary-line">
+                        <span>Envio</span>
+                        <span class="text-success">Grátis</span>
+                    </div>
+                    
+                    <div class="summary-total">
+                        <span>Total</span>
+                        <span>@(Model.Carrinho?.Total.ToString("C") ?? "0,00 €")</span>
+                    </div>
+
+                    @if (Model.TemSaldoSuficiente)
+                    {
+                        <button type="submit" form="checkoutForm" class="btn btn-success w-100 mt-4 py-3">
+                            <i class="fas fa-check-circle me-2"></i>Confirmar Compra
+                        </button>
+                    }
+                    else
+                    {
+                        <div class="alert alert-danger mt-4">
+                            <i class="fas fa-exclamation-circle me-2"></i>
+                            Saldo insuficiente na carteira.
+                        </div>
+                        <a asp-controller="Wallet" asp-action="Index" class="btn btn-primary w-100 mt-2 py-3">
+                            <i class="fas fa-plus-circle me-2"></i>Carregar Carteira
+                        </a>
+                    }
+                    
+                    <a asp-controller="Carrinho" asp-action="Index" class="btn btn-outline-primary w-100 mt-2">
+                        <i class="fas fa-arrow-left me-2"></i>Voltar ao Carrinho
+                    </a>
+                </div>
+
+                <!-- Security Info -->
+                <div class="card mt-3 border-0 bg-light">
+                    <div class="card-body text-center">
+                        <i class="fas fa-shield-alt fa-2x text-success mb-2"></i>
+                        <h6 class="mb-1">Compra Segura</h6>
+                        <p class="text-muted small mb-0">O pagamento é processado de forma segura através da tua carteira.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <script>
+        // Form validation
+        (function () {
+            'use strict'
+            var forms = document.querySelectorAll('#checkoutForm')
+            Array.prototype.slice.call(forms).forEach(function (form) {
+                form.addEventListener('submit', function (event) {
+                    if (!form.checkValidity()) {
+                        event.preventDefault()
+                        event.stopPropagation()
+                    }
+                    form.classList.add('was-validated')
+                }, false)
+            })
+        })()
+    </script>
+}
+
+@section Styles {
+    <style>
+        .wallet-info-card {
+            border-radius: 12px;
+        }
+    </style>
+}

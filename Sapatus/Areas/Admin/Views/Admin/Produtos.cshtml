@@ -1,0 +1,131 @@
+@model List<Produto>
+
+@{
+    ViewData["Title"] = "Gerir Produtos";
+}
+
+<div class="container-fluid py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="fw-bold text-gradient">
+            <i class="fas fa-box me-2"></i>Gerir Produtos
+        </h1>
+        <a asp-action="CriarProduto" class="btn btn-primary">
+            <i class="fas fa-plus-circle me-2"></i>Novo Produto
+        </a>
+    </div>
+
+    <div class="card">
+        <div class="card-body">
+            @if (Model != null && Model.Any())
+            {
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead>
+                            <tr>
+                                <th>Imagem</th>
+                                <th>Nome</th>
+                                <th>Marca</th>
+                                <th>Categoria</th>
+                                <th>Preço</th>
+                                <th>Stock</th>
+                                <th>Estado</th>
+                                <th>Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var produto in Model)
+                            {
+                                var stockTotal = produto.Stocks?.Sum(s => s.Quantidade) ?? 0;
+                                <tr>
+                                    <td>
+                                        @if (!string.IsNullOrEmpty(produto.ImagemUrl))
+                                        {
+                                            <img src="@produto.ImagemUrl" alt="@produto.Nome" class="rounded" style="width: 60px; height: 60px; object-fit: cover;" />
+                                        }
+                                        else
+                                        {
+                                            <div class="rounded bg-light d-flex align-items-center justify-content-center" style="width: 60px; height: 60px;">
+                                                <i class="fas fa-image text-muted"></i>
+                                            </div>
+                                        }
+                                    </td>
+                                    <td class="fw-semibold">@produto.Nome</td>
+                                    <td>@produto.Marca</td>
+                                    <td><span class="badge bg-primary">@produto.Categoria</span></td>
+                                    <td class="fw-bold text-primary">@produto.Preco.ToString("C")</td>
+                                    <td>
+                                        @if (stockTotal > 10)
+                                        {
+                                            <span class="stock-info">
+                                                <i class="fas fa-check-circle"></i>@stockTotal unidades
+                                            </span>
+                                        }
+                                        else if (stockTotal > 0)
+                                        {
+                                            <span class="stock-info low">
+                                                <i class="fas fa-exclamation-triangle"></i>@stockTotal unidades
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="stock-info out">
+                                                <i class="fas fa-times-circle"></i>Esgotado
+                                            </span>
+                                        }
+                                    </td>
+                                    <td>
+                                        @if (produto.Privado)
+                                        {
+                                            <span class="badge bg-secondary">Privado</span>
+                                        }
+                                        else if (produto.EmDestaque)
+                                        {
+                                            <span class="badge bg-warning">Destaque</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-success">Ativo</span>
+                                        }
+                                    </td>
+                                    <td>
+                                        <div class="btn-group">
+                                            <a asp-action="EditarProduto" asp-route-id="@produto.Id" class="btn btn-sm btn-outline-primary" title="Editar">
+                                                <i class="fas fa-edit"></i>
+                                            </a>
+                                            <a asp-action="GerirStock" asp-route-id="@produto.Id" class="btn btn-sm btn-outline-info" title="Gerir Stock">
+                                                <i class="fas fa-boxes"></i>
+                                            </a>
+                                            <form asp-action="TornarPrivado" asp-route-id="@produto.Id" method="post" class="d-inline" onsubmit="return confirm('Tem certeza que deseja alterar a visibilidade deste produto?');">
+                                                @Html.AntiForgeryToken()
+                                                <button type="submit" class="btn btn-sm @(produto.Privado ? "btn-outline-success" : "btn-outline-secondary")" title="@(produto.Privado ? "Tornar Público" : "Tornar Privado")">
+                                                    <i class="fas @(produto.Privado ? "fa-eye" : "fa-eye-slash")"></i>
+                                                </button>
+                                            </form>
+                                            <form asp-action="RemoverProduto" asp-route-id="@produto.Id" method="post" class="d-inline" onsubmit="return confirm('Tem certeza que deseja remover este produto?');">
+                                                @Html.AntiForgeryToken()
+                                                <button type="submit" class="btn btn-sm btn-outline-danger" title="Remover">
+                                                    <i class="fas fa-trash"></i>
+                                                </button>
+                                            </form>
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+            else
+            {
+                <div class="empty-state">
+                    <i class="fas fa-box-open"></i>
+                    <h4>Sem produtos</h4>
+                    <p>Ainda não existem produtos registados.</p>
+                    <a asp-action="CriarProduto" class="btn btn-primary mt-3">
+                        <i class="fas fa-plus-circle me-2"></i>Criar Primeiro Produto
+                    </a>
+                </div>
+            }
+        </div>
+    </div>
+</div>

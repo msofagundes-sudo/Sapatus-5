@@ -1,0 +1,170 @@
+@model CompraViewModel
+
+@{
+    ViewData["Title"] = $"Detalhes da Compra #{Model.Id}";
+}
+
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="fw-bold text-gradient">
+            <i class="fas fa-receipt me-2"></i>Detalhes da Compra #@Model.Id
+        </h1>
+        <a asp-action="RegistoCompras" class="btn btn-outline-secondary">
+            <i class="fas fa-arrow-left me-2"></i>Voltar
+        </a>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-4">
+            <div class="card mb-4">
+                <div class="card-header bg-gradient-primary text-white">
+                    <h5 class="mb-0"><i class="fas fa-info-circle me-2"></i>Informações</h5>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <label class="text-muted small">ID da Compra</label>
+                        <p class="fw-semibold mb-0">#@Model.Id</p>
+                    </div>
+                    <div class="mb-3">
+                        <label class="text-muted small">Data</label>
+                        <p class="fw-semibold mb-0">@Model.DataCompra.ToString("dd/MM/yyyy HH:mm")</p>
+                    </div>
+                    <div class="mb-3">
+                        <label class="text-muted small">Estado</label>
+                        <p class="mb-0">
+                            <span class="badge @GetEstadoClass(Model.Estado) fs-6">@Model.Estado</span>
+                        </p>
+                    </div>
+                    <div class="mb-3">
+                        <label class="text-muted small">Morada de Entrega</label>
+                        <p class="fw-semibold mb-0">@(Model.MoradaEntrega ?? "Não especificada")</p>
+                    </div>
+                    @if (!string.IsNullOrEmpty(ViewBag.NomeUtilizador))
+                    {
+                        <div class="mb-3">
+                            <label class="text-muted small">Utilizador</label>
+                            <p class="fw-semibold mb-0">@ViewBag.NomeUtilizador</p>
+                        </div>
+                    }
+                    @if (!string.IsNullOrEmpty(ViewBag.EmailUtilizador))
+                    {
+                        <div class="mb-3">
+                            <label class="text-muted small">Email</label>
+                            <p class="fw-semibold mb-0">@ViewBag.EmailUtilizador</p>
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header bg-gradient-success text-white">
+                    <h5 class="mb-0"><i class="fas fa-euro-sign me-2"></i>Resumo</h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span class="fs-5">Total</span>
+                        <span class="fs-3 fw-bold text-primary">@Model.Total.ToString("C")</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card mt-4">
+                <div class="card-header bg-gradient-warning text-white">
+                    <h5 class="mb-0"><i class="fas fa-cog me-2"></i>Atualizar Estado</h5>
+                </div>
+                <div class="card-body">
+                    <form asp-action="AtualizarEstadoCompra" asp-route-id="@Model.Id" method="post">
+                        @Html.AntiForgeryToken()
+                        <div class="mb-3">
+                            <label class="form-label">Novo Estado</label>
+                            <select name="estado" class="form-select" asp-for="Estado" asp-items="Html.GetEnumSelectList<EstadoCompra>()">
+                            </select>
+                        </div>
+                        <div class="d-grid">
+                            <button type="submit" class="btn btn-warning">
+                                <i class="fas fa-sync-alt me-2"></i>Atualizar Estado
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-8">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-shopping-bag me-2"></i>Itens da Compra</h5>
+                </div>
+                <div class="card-body">
+                    @if (Model.Itens != null && Model.Itens.Any())
+                    {
+                        @foreach (var item in Model.Itens)
+                        {
+                            <div class="d-flex align-items-center p-3 mb-3 rounded" style="background: #f8fafc;">
+                                @if (!string.IsNullOrEmpty(item.ProdutoImagem))
+                                {
+                                    <img src="@item.ProdutoImagem" alt="@item.ProdutoNome" class="rounded me-3" style="width: 80px; height: 80px; object-fit: cover;" />
+                                }
+                                else
+                                {
+                                    <div class="rounded me-3 bg-light d-flex align-items-center justify-content-center" style="width: 80px; height: 80px;">
+                                        <i class="fas fa-image text-muted fa-2x"></i>
+                                    </div>
+                                }
+                                <div class="flex-grow-1">
+                                    <h5 class="mb-1">@item.ProdutoNome</h5>
+                                    <p class="text-muted mb-1">
+                                        @if (!string.IsNullOrEmpty(item.Tamanho))
+                                        {
+                                            <span class="me-3"><i class="fas fa-ruler me-1"></i>@item.Tamanho</span>
+                                        }
+                                        @if (!string.IsNullOrEmpty(item.Cor))
+                                        {
+                                            <span><i class="fas fa-palette me-1"></i>@item.Cor</span>
+                                        }
+                                    </p>
+                                    <p class="mb-0">
+                                        <span class="text-muted">@item.Quantidade x @item.PrecoUnitario.ToString("C")</span>
+                                    </p>
+                                </div>
+                                <div class="text-end">
+                                    <p class="fw-bold text-primary mb-0">@item.Subtotal.ToString("C")</p>
+                                </div>
+                            </div>
+                        }
+
+                        <hr />
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="fs-5 fw-semibold">Total</span>
+                            <span class="fs-4 fw-bold text-primary">@Model.Total.ToString("C")</span>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="empty-state">
+                            <i class="fas fa-shopping-bag"></i>
+                            <h4>Sem itens</h4>
+                            <p>Esta compra não tem itens registados.</p>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@functions {
+    string GetEstadoClass(EstadoCompra estado)
+    {
+        return estado switch
+        {
+            EstadoCompra.Pendente => "bg-warning",
+            EstadoCompra.Pago => "bg-info",
+            EstadoCompra.Processando => "bg-primary",
+            EstadoCompra.Enviado => "bg-success",
+            EstadoCompra.Entregue => "bg-success",
+            EstadoCompra.Cancelado => "bg-danger",
+            _ => "bg-secondary"
+        };
+    }
+}

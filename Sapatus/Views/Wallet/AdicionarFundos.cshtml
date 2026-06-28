@@ -1,0 +1,102 @@
+@model Sapatus.Models.ViewModels.AdicionarFundosViewModel
+@{
+    ViewData["Title"] = "Adicionar Fundos";
+}
+
+<!-- Page Header -->
+<section class="bg-gradient-success text-white py-5">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-md-8">
+                <h1 class="mb-2">
+                    <i class="fas fa-plus-circle me-2"></i>Adicionar Fundos
+                </h1>
+                <p class="mb-0 opacity-75">Carrega a tua carteira para fazer compras</p>
+            </div>
+            <div class="col-md-4 text-md-end">
+                <a asp-action="Index" class="btn btn-light">
+                    <i class="fas fa-arrow-left me-2"></i>Voltar à Carteira
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Add Funds Section -->
+<section class="section">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-md-8 col-lg-6">
+                <div class="card">
+                    <div class="card-body p-4 p-md-5">
+                        <div class="text-center mb-4">
+                            <i class="fas fa-wallet fa-3x text-primary mb-3"></i>
+                            <h3>Adicionar Fundos</h3>
+                            <p class="text-muted">Introduz o valor que pretendes adicionar à tua carteira.</p>
+                        </div>
+
+                        <form asp-action="AdicionarFundos" method="post" id="addFundsForm">
+                            @Html.AntiForgeryToken()
+                            
+                            <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+                            <div class="mb-4">
+                                <label asp-for="Valor" class="form-label">Valor a Adicionar (€)</label>
+                                <div class="input-group input-group-lg">
+                                    <span class="input-group-text"><i class="fas fa-euro-sign"></i></span>
+                                    <input asp-for="Valor" type="number" class="form-control" 
+                                        placeholder="0,00" step="0.01" min="0.01" max="10000" required />
+                                </div>
+                                <span asp-validation-for="Valor" class="text-danger"></span>
+                                <div class="form-text">
+                                    <i class="fas fa-info-circle me-1"></i>Valor mínimo: 0,01€ | Valor máximo: 10.000€
+                                </div>
+                            </div>
+
+                            <!-- Quick Amount Buttons -->
+                            <div class="mb-4">
+                                <label class="form-label">Valores Rápidos</label>
+                                <div class="d-flex flex-wrap gap-2">
+                                    <button type="button" class="btn btn-outline-primary" onclick="setAmount(10)">10€</button>
+                                    <button type="button" class="btn btn-outline-primary" onclick="setAmount(25)">25€</button>
+                                    <button type="button" class="btn btn-outline-primary" onclick="setAmount(50)">50€</button>
+                                    <button type="button" class="btn btn-outline-primary" onclick="setAmount(100)">100€</button>
+                                </div>
+                            </div>
+
+                            <button type="submit" class="btn btn-success w-100 py-3">
+                                <i class="fas fa-check-circle me-2"></i>Confirmar Adição
+                            </button>
+                        </form>
+
+
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        function setAmount(amount) {
+            document.getElementById('Valor').value = amount;
+        }
+
+        // Form validation
+        (function () {
+            'use strict'
+            var forms = document.querySelectorAll('#addFundsForm')
+            Array.prototype.slice.call(forms).forEach(function (form) {
+                form.addEventListener('submit', function (event) {
+                    if (!form.checkValidity()) {
+                        event.preventDefault()
+                        event.stopPropagation()
+                    }
+                    form.classList.add('was-validated')
+                }, false)
+            })
+        })()
+    </script>
+}

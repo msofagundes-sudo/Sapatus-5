@@ -1,0 +1,151 @@
+@model ProdutoViewModel
+
+@{
+    ViewData["Title"] = "Editar Produto";
+    var categorias = ViewBag.Categorias as Array ?? Enum.GetValues(typeof(CategoriaProduto));
+}
+
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h1 class="fw-bold text-gradient">
+                    <i class="fas fa-edit me-2"></i>Editar Produto
+                </h1>
+                <a asp-action="Produtos" class="btn btn-outline-secondary">
+                    <i class="fas fa-arrow-left me-2"></i>Voltar
+                </a>
+            </div>
+
+            <div class="card">
+                <div class="card-body p-4">
+                    <form asp-action="EditarProduto" asp-route-id="@Model.Id" method="post">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" asp-for="Id" />
+                        <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+                        <div class="mb-3">
+                            <label asp-for="Nome" class="form-label"></label>
+                            <input asp-for="Nome" class="form-control" placeholder="Nome do produto" />
+                            <span asp-validation-for="Nome" class="text-danger"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="Descricao" class="form-label"></label>
+                            <textarea asp-for="Descricao" class="form-control" rows="3" placeholder="Descrição do produto"></textarea>
+                            <span asp-validation-for="Descricao" class="text-danger"></span>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="Preco" class="form-label"></label>
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="fas fa-euro-sign"></i></span>
+                                    <input asp-for="Preco" class="form-control" type="number" step="0.01" min="0.01" placeholder="0,00" />
+                                </div>
+                                <span asp-validation-for="Preco" class="text-danger"></span>
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="Categoria" class="form-label"></label>
+                                <select asp-for="Categoria" class="form-select">
+                                    <option value="">Selecione uma categoria</option>
+                                    @foreach (var cat in categorias)
+                                    {
+                                        <option value="@cat">@cat</option>
+                                    }
+                                </select>
+                                <span asp-validation-for="Categoria" class="text-danger"></span>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="Marca" class="form-label"></label>
+                                <input asp-for="Marca" class="form-control" placeholder="Marca do produto" />
+                                <span asp-validation-for="Marca" class="text-danger"></span>
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="ImagemUrl" class="form-label">URL da Imagem</label>
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="fas fa-image"></i></span>
+                                    <input asp-for="ImagemUrl" class="form-control" placeholder="https://exemplo.com/imagem.jpg" />
+                                </div>
+                                <span asp-validation-for="ImagemUrl" class="text-danger"></span>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <div class="form-check">
+                                    <input asp-for="EmDestaque" class="form-check-input" type="checkbox" />
+                                    <label asp-for="EmDestaque" class="form-check-label"></label>
+                                </div>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <div class="form-check">
+                                    <input asp-for="Privado" class="form-check-input" type="checkbox" />
+                                    <label asp-for="Privado" class="form-check-label"></label>
+                                </div>
+                            </div>
+                        </div>
+
+                        @if (Model.FoiComprado)
+                        {
+                            <div class="alert alert-warning">
+                                <i class="fas fa-info-circle me-2"></i>Este produto já foi comprado e não pode ser eliminado, apenas tornado privado.
+                            </div>
+                        }
+
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                            <a asp-action="Produtos" class="btn btn-outline-secondary">Cancelar</a>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-save me-2"></i>Guardar Alterações
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            @if (Model.Stocks != null && Model.Stocks.Any())
+            {
+                <div class="card mt-4">
+                    <div class="card-header">
+                        <h5 class="mb-0"><i class="fas fa-boxes me-2"></i>Stock Atual</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-sm mb-0">
+                                <thead>
+                                    <tr>
+                                        <th>Tamanho</th>
+                                        <th>Cor</th>
+                                        <th>Quantidade</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var stock in Model.Stocks)
+                                    {
+                                        <tr>
+                                            <td>@stock.Tamanho</td>
+                                            <td>@stock.Cor</td>
+                                            <td>@stock.Quantidade</td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                        <a asp-action="GerirStock" asp-route-id="@Model.Id" class="btn btn-outline-info mt-3">
+                            <i class="fas fa-boxes me-2"></i>Gerir Stock
+                        </a>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
